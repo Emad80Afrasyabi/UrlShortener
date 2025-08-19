@@ -1,0 +1,25 @@
+### Health Check
+GET http://localhost:5034/health
+
+### Create Shortened URL
+POST http://localhost:5034/api/urls
+Content-Type: application/json
+
+{
+  "longUrl": "https://www.google.com/search?q=url+shortener+api+example"
+}
+
+### Get URL Info
+GET http://localhost:5034/api/urls/G9
+
+### Redirect to Original URL
+GET http://localhost:5034/abc123
+
+### Test with another URL
+POST http://localhost:5034/api/urls
+Content-Type: application/json
+
+{
+  "longUrl": "https://github.com/dotnet/aspnetcore"
+}
+

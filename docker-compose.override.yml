@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  urlshortener.api:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ASPNETCORE_HTTPS_PORTS=8081
+    ports:
+      - "5034:8080"
+      - "7238:8081"
+    volumes:
+      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro
+    labels:
+      - "com.microsoft.visualstudio.debuggee.workingdirectory=/app"
+      - "com.microsoft.visualstudio.debuggee.program=/usr/bin/dotnet"
+      - "com.microsoft.visualstudio.debuggee.arguments=UrlShortener.Api.dll"
+
+  urlshortener.tokenrangeservice:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ASPNETCORE_HTTPS_PORTS=8081
+    ports:
+      - "5035:8080"
+      - "7239:8081"
+    volumes:
+      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro
+    labels:
+      - "com.microsoft.visualstudio.debuggee.workingdirectory=/app"
+      - "com.microsoft.visualstudio.debuggee.program=/usr/bin/dotnet"
+      - "com.microsoft.visualstudio.debuggee.arguments=UrlShortener.TokenRangeService.dll"

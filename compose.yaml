@@ -1,0 +1,50 @@
+﻿services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+      - MSSQL_PID=Developer
+    ports:
+      - "5432:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./scripts:/var/opt/mssql/scripts
+
+  urlshortener.api:
+    image: ${DOCKER_REGISTRY-}urlshortenerapi
+    build:
+      context: .
+      dockerfile: src/UrlShortener.Api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:8080
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=UrlShortener;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true
+      - TokenRangeService__Endpoint=http://urlshortener.tokenrangeservice:8080
+    depends_on:
+      - sqlserver
+    ports:
+      - "5034:8080"
+    volumes:
+      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro
+
+  urlshortener.tokenrangeservice:
+    image: ${DOCKER_REGISTRY-}urlshortenertokenrangeservice
+    build:
+      context: .
+      dockerfile: src/UrlShortener.TokenRangeService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:8080
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=UrlShortener;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true
+    depends_on:
+      - sqlserver
+    ports:
+      - "5035:8080"
+    volumes:
+      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro
+
+volumes:
+  sqlserver_data:
